@@ -6,7 +6,7 @@ A collection of small, self-contained projects built to **explore and compare pr
 
 | #  | Project                                                  | Description                                          | Languages | Status  |
 | -- | -------------------------------------------------------- | ---------------------------------------------------- | --------- | ------- |
-| 01 | [New Year Countdown](01-new-year-countdown/README.md)    | Days left until New Year, with a text progress bar   | —         | Planned |
+| 01 | [New Year Countdown](01-new-year-countdown/README.md)    | Days left until New Year, shown as an hourglass      | JavaScript | Completed |
 
 ## Repository structure
 

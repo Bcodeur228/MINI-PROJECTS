@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bilal24 · Cap sur le Nouvel An</title>
+  <link href="https://fonts.googleapis.com/css2?family=Audiowide&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1 class="logo">
+      <span class="logo-text">BILAL24</span>
+      <span class="logo-beam" aria-hidden="true"></span>
+      <span class="logo-line" aria-hidden="true"></span>
+    </h1>
+    <time class="today" id="today"></time>
+  </header>
+
+  <main>
+    <!-- Le grand nombre -->
+    <p class="countdown">
+      <span class="countdown-number" id="count"></span>
+      <span class="countdown-label" id="label"></span>
+    </p>
+
+    <svg class="hourglass" viewBox="96 156 208 358" role="img" aria-label="Sablier">
+      <!-- Le sable, découpé pour rester dans le verre -->
+      <clipPath id="inside-glass"><path d="M118 182H282L278 248Q272 270 248 288L206 322Q199 335 206 348L248 382Q272 400 278 422L282 488H118L122 422Q128 400 152 382L194 348Q201 335 194 322L152 288Q128 270 122 248Z"/></clipPath>
+      <path class="pile" id="pile" clip-path="url(#inside-glass)"/>
+      <path class="pile" id="reserve" clip-path="url(#inside-glass)"/>
+      <g class="grains" id="grains"></g>
+      <g id="diamonds"></g>
+
+      <!-- Barres du haut et du bas -->
+      <path class="draw" pathLength="1" d="M100 176H300"/>
+      <path class="draw" pathLength="1" d="M130 169H270"/>
+      <path class="draw" pathLength="1" d="M175 163H225"/>
+      <path class="draw" pathLength="1" d="M100 494H300"/>
+      <path class="draw" pathLength="1" d="M130 501H270"/>
+      <path class="draw" pathLength="1" d="M175 507H225"/>
+      <!-- Le verre -->
+      <path class="draw glass" pathLength="1" d="M118 182H282L278 248Q272 270 248 288L206 322Q199 335 206 348L248 382Q272 400 278 422L282 488H118L122 422Q128 400 152 382L194 348Q201 335 194 322L152 288Q128 270 122 248Z"/>
+    </svg>
+
+    <!-- La progression de l'année -->
+    <div class="progress">
+      <p class="progress-text">
+        <span id="day-number"></span>
+        <span id="percent"></span>
+      </p>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="fill"></div>
+      </div>
+    </div>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
