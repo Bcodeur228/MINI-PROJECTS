@@ -1,10 +1,13 @@
-const SVG_NS = "http://www.w3.org/2000/svg";
+const SVG_NS = "http://www.w3.org/2000/svg";// je comprends pas 
 const MAX_DIAMONDS = 15; // Au-delà, les losanges ne tiennent pas dans le haut du verre.
 
-// Date du jour. Pour tester, ajouter ?date=2028-12-31 à l'adresse de la page.
+// Date et heure actuelles. Pour tester, ajouter ?date=2028-12-31 à l'adresse :
+// l'horloge démarre alors à midi ce jour-là.
+const testDate = new URLSearchParams(window.location.search).get("date");
+const offset = testDate ? new Date(`${testDate}T12:00:00`) - Date.now() : 0;
+
 function getToday() {
-  const test = new URLSearchParams(window.location.search).get("date");
-  return test ? new Date(`${test}T12:00:00`) : new Date();
+  return new Date(Date.now() + offset);
 }
 
 // Rang du jour, nombre de jours de l'année et jours restants avant le Nouvel An.
@@ -86,6 +89,27 @@ function drawSand(day, total) {
   }
 }
 
+
+// Temps réel restant avant le 1er janvier à 0 h.
+function getTimeLeft(date) {
+  const newYear = new Date(date.getFullYear() + 1, 0, 1);
+  const total = Math.floor((newYear - date) / 1000); // En secondes.
+  return {
+    days: Math.floor(total / 86400), // 86 400 secondes dans un jour.
+    hours: Math.floor(total / 3600) % 24,
+    minutes: Math.floor(total / 60) % 60,
+    seconds: total % 60,
+  };
+}
+
+// Met à jour les heures, les minutes et les secondes.
+function showClock() {
+  const time = getTimeLeft(getToday());
+  for (const unit of ["hours", "minutes", "seconds"]) {
+    // padStart ajoute un zéro : 5 devient 05.
+    document.getElementById(unit).textContent = String(time[unit]).padStart(2, "0");
+  }
+}
 // Fait défiler le nombre, de plus en plus lentement, jusqu'aux jours restants.
 function showCountdown(now, left) {
   const word = left > 1 ? "jours" : "jour";
@@ -126,14 +150,46 @@ function showProgress(day, total) {
   document.getElementById("fill").style.width = `${percent}%`;
 }
 
+
+// Le 1er janvier : un message de vœux et une pluie de poudre dorée.
+function celebrateNewYear(date) {
+  const isNewYearDay = date.getMonth() === 0 && date.getDate() === 1; // 0 = janvier.
+  if (!isNewYearDay) return; // Les autres jours, on ne fait rien.
+
+  const wish = document.createElement("p");
+  wish.className = "wish";
+  wish.textContent = `Aujourd'hui c'est ${date.getFullYear()} !`;
+  document.querySelector("main").prepend(wish);
+
+  // Pas de pluie si l'appareil demande de réduire les animations.
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  for (let i = 0; i < 200; i++) {
+    const grain = document.createElement("div");
+    const size = 3 + Math.random() * 4; // Entre 3 et 7 pixels.
+    grain.className = "gold-dust";
+    grain.style.width = `${size}px`;
+    grain.style.height = `${size}px`;
+    grain.style.left = `${Math.random() * 100}%`;
+    grain.style.setProperty("--drift", `${Math.random() * 120 - 60}px`);
+    grain.style.animationDuration = `${3 + Math.random() * 4}s`;
+    grain.style.animationDelay = `${Math.random() * 6}s`;
+    grain.addEventListener("animationend", () => grain.remove());
+    document.body.appendChild(grain);
+  }
+}
+
 const now = getToday();
 const { day, total, left } = getYearInfo(now);
 showToday(now);
 drawSand(day, total);
 drawReserve(left, total);
 drawDiamonds(now, left);
-showCountdown(now, left);
+showCountdown(now, getTimeLeft(now).days);
+showClock();
+setInterval(showClock, 250);
 showProgress(day, total);
+celebrateNewYear(now);
 
 // Passage à minuit : toutes les secondes, on regarde si le jour a changé.
 // Si oui, la page se recharge et tout est recalculé.
@@ -143,3 +199,70 @@ setInterval(() => {
     window.location.reload();
   }
 }, 1000);
+
+// Calendrier : choisir une date recharge la page avec ?date=AAAA-MM-JJ.
+function setupCalendar(selected) {
+  const toggle = document.getElementById("calendar-toggle");
+  const panel = document.getElementById("calendar-panel");
+  const grid = document.getElementById("calendar-grid");
+  let month = new Date(selected.getFullYear(), selected.getMonth(), 1); // Mois affiché.
+
+  function drawMonth() {
+    const year = month.getFullYear();
+    const index = month.getMonth();
+    document.getElementById("month-title").textContent =
+      month.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+    grid.textContent = ""; // On efface le mois précédent.
+
+    for (const letter of ["L", "M", "M", "J", "V", "S", "D"]) {
+      const head = document.createElement("span");
+      head.textContent = letter;
+      grid.appendChild(head);
+    }
+
+    // Cases vides avant le 1er (la semaine commence le lundi).
+    const emptyCells = (month.getDay() + 6) % 7;
+    for (let i = 0; i < emptyCells; i++) {
+      grid.appendChild(document.createElement("span"));
+    }
+
+    // Le « jour 0 » du mois suivant est le dernier jour de ce mois.
+    const daysInMonth = new Date(year, index + 1, 0).getDate();
+    for (let day = 1; day <= daysInMonth; day++) {
+      const date = new Date(year, index, day);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = day;
+      if (date.toDateString() === selected.toDateString()) button.className = "selected";
+      button.addEventListener("click", () => {
+        window.location.search = `?date=${date.toLocaleDateString("en-CA")}`;
+      });
+      grid.appendChild(button);
+    }
+  }
+
+  // L'icône ouvre et ferme le calendrier.
+  toggle.addEventListener("click", () => {
+    panel.hidden = !panel.hidden;
+    toggle.setAttribute("aria-expanded", String(!panel.hidden));
+  });
+
+  // Les flèches changent de mois.
+  document.getElementById("prev-month").addEventListener("click", () => {
+    month.setMonth(month.getMonth() - 1);
+    drawMonth();
+  });
+  document.getElementById("next-month").addEventListener("click", () => {
+    month.setMonth(month.getMonth() + 1);
+    drawMonth();
+  });
+
+  // « Aujourd'hui » retire la date de test.
+  document.getElementById("back-today").addEventListener("click", () => {
+    window.location.href = window.location.pathname;
+  });
+
+  drawMonth();
+}
+
+setupCalendar(getToday());

@@ -15,6 +15,29 @@
       <span class="logo-line" aria-hidden="true"></span>
     </h1>
     <time class="today" id="today"></time>
+
+    <div class="calendar">
+  
+      <button type="button" class="calendar-toggle" id="calendar-toggle" aria-expanded="false" aria-label="Ouvrir le calendrier">
+
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M4 6H20V20H4ZM4 10H20M8 3V7M16 3V7"/>
+        </svg>
+
+      </button>
+
+      <div class="calendar-panel" id="calendar-panel" hidden>
+
+        <div class="calendar-head">
+          <button type="button" id="prev-month" aria-label="Mois précédent">‹</button>
+          <span id="month-title"></span>
+          <button type="button" id="next-month" aria-label="Mois suivant">›</button>
+        </div>
+        <div class="calendar-grid" id="calendar-grid"></div>
+        <button type="button" id="back-today">Aujourd'hui</button>
+      </div>
+    </div>
+    
   </header>
 
   <main>
@@ -22,6 +45,11 @@
     <p class="countdown">
       <span class="countdown-number" id="count"></span>
       <span class="countdown-label" id="label"></span>
+      <span class="clock">
+        <span class="clock-unit"><b id="hours">00</b>heures</span>
+        <span class="clock-unit"><b id="minutes">00</b>min</span>
+        <span class="clock-unit"><b id="seconds">00</b>sec</span>
+      </span>
     </p>
 
     <svg class="hourglass" viewBox="96 156 208 358" role="img" aria-label="Sablier">

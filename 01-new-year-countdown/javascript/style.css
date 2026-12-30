@@ -75,7 +75,7 @@ header {
 .hourglass {
   display: block;
   width: min(90vw, 360px);
-  max-height: 50vh;
+  max-height: 45vh;
   margin: 16px auto;
   fill: none;
   stroke: var(--gold);
@@ -154,6 +154,28 @@ header {
   letter-spacing: 3px;
 }
 
+.clock {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.clock-unit {
+  width: 72px;
+  border-left: 1px solid #3a3218;
+  font: 11px system-ui, sans-serif;
+  letter-spacing: 2px;
+}
+
+.clock-unit:first-child { border-left: 0; }
+
+.clock-unit b {
+  display: block;
+  font: 500 28px system-ui, sans-serif;
+  color: var(--gold-light);
+  /* Chiffres de même largeur : rien ne tremble quand ils changent. */
+  font-variant-numeric: tabular-nums;
+}
 .progress {
   width: min(90vw, 360px);
   margin: 0 auto;
@@ -205,4 +227,102 @@ header {
   .logo-text, .logo-line, .today, .draw, .countdown, .progress, .progress-fill { animation: none; }
   .logo-beam, .grains { display: none; }
   .pile, .diamond, .today-diamond path { animation: none; }
+}
+
+/* Le message de vœux */
+.wish {
+  text-align: center;
+  font: 400 clamp(24px, 6vw, 40px) "Batman Forever", "Audiowide", sans-serif;
+  color: var(--gold-light);
+  animation: appear 1s ease-out both;
+}
+
+/* Un grain de poudre dorée */
+.gold-dust {
+  position: fixed;
+  top: -10px;
+  border-radius: 50%;
+  background: var(--gold-light);
+  pointer-events: none;
+  animation: dust linear forwards;
+}
+
+/* La chute : vers le bas, avec une légère dérive */
+@keyframes dust {
+  to { transform: translate(var(--drift), 105vh); opacity: .3; }
+}
+
+/* Calendrier */
+.calendar { 
+  position: relative; 
+  justify-self: end; 
+}
+
+.calendar button {
+  background: none;
+  border: 0;
+  color: var(--gold);
+  font: inherit;
+  cursor: pointer;
+}
+
+.calendar .calendar-toggle {
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  padding: 8px 10px 4px;
+}
+
+.calendar-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 10;
+  width: 280px;
+  padding: 12px;
+  background: var(--black);
+  border-top: 2px solid var(--gold);
+  border-bottom: 2px solid var(--gold);
+  text-align: center;
+  font: 14px system-ui, sans-serif;
+}
+
+.calendar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr); /* 7 colonnes : une par jour */
+  margin: 8px 0;
+}
+
+.calendar-grid > * { height: 36px; line-height: 36px; }
+
+.calendar .calendar-grid button {
+  position: relative;
+  z-index: 0;
+  padding: 0;
+}
+
+.calendar .calendar-grid button.selected { color: var(--black); font-weight: 600; }
+
+/* Le losange doré derrière la date choisie */
+.calendar-grid button.selected::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: calc(50% - 13px);
+  width: 26px;
+  height: 26px;
+  background: var(--gold);
+  transform: rotate(45deg); /* un carré tourné devient un losange */
+  z-index: -1;
+}
+
+/* Petits écrans */
+@media (max-width: 600px) {
+  .calendar { justify-self: center; }
+  .calendar-panel { right: auto; left: 50%; transform: translateX(-50%); }
 }
